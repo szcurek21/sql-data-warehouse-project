@@ -3,7 +3,7 @@
 Quality Checks
 ===============================================================================
 Script Purpose:
-    This script performs various quality checks for data consistency, accuracy, 
+    This script performs various quality checks for data consistency, accuracy,
     and standardization across the 'silver' layer. It includes checks for:
     - Null or duplicate primary keys.
     - Unwanted spaces in string fields.
@@ -12,22 +12,22 @@ Script Purpose:
     - Data consistency between related fields.
 
 Usage Notes:
-    - Run these checks after data loading Silver Layer.
+    - Run these checks after loading data into the Silver Layer.
     - Investigate and resolve any discrepancies found during the checks.
-==============================================================================
+===============================================================================
 */
 
 -- ============================================
--- Checking 'silver.crm_prd_info'
+-- Checking 'silver.crm_cust_info'
 -- ============================================
 -- Check for NULLs or Duplicates in Primary Key
 -- Expectation: No Results
 SELECT 
-    prd_id,
+    cst_id,
     COUNT(*) 
-FROM silver.crm_prd_info
-GROUP BY prd_id
-HAVING COUNT(*) > 1 OR prd_id  IS NULL;
+FROM silver.crm_cust_info
+GROUP BY cst_id
+HAVING COUNT(*) > 1 OR cst_id IS NULL;
 
 -- Check for Unwanted Spaces
 -- Expectation: No Results
@@ -38,8 +38,8 @@ WHERE cst_key != TRIM(cst_key);
 
 -- Data Standardization & Consistency
 SELECT DISTINCT 
-    prd_line
-FROM silver.crm_prd_info;
+    cst_marital_status 
+FROM silver.crm_cust_info;
 
 -- ============================================
 -- Checking 'silver.crm_prd_info'
@@ -82,15 +82,15 @@ WHERE prd_end_dt < prd_start_dt;
 -- ===================================
 -- Checking 'silver.crm_sales_details'
 -- ===================================
--- Check for Invalid Dates
+-- Check for Invalid Dates (checked on Bronze before DATE conversion)
 -- Expectation: No Invalid Dates
 SELECT 
     NULLIF(sls_due_dt, 0) AS sls_due_dt 
 FROM bronze.crm_sales_details
 WHERE sls_due_dt <= 0 
-    OR LEN(sls_due_dt) != 8 
-    OR sls_due_dt > 20500101 
-    OR sls_due_dt < 19000101;
+   OR LEN(sls_due_dt) != 8 
+   OR sls_due_dt > 20500101 
+   OR sls_due_dt < 19000101;
 
 -- Check for Invalid Date Orders (Order Date > Shipping/Due Dates)
 -- Expectation: No Results
